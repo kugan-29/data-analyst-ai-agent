@@ -43,18 +43,7 @@
 
 ## <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=28&duration=2500&pause=1000&repeat=false&color=D4AF37&vCenter=true&width=700&height=60&lines=How+the+Agent+Works" alt="How the Agent Works">
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%E2%9D%93+Question" alt="Question"><br>
-  ⬇️<br>
-  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%A7%A0+LLM+makes+a+plan" alt="LLM makes a plan"><br>
-  ⬇️<br>
-  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%90%BC+pandas+calculates" alt="pandas calculates"><br>
-  ⬇️<br>
-  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%93%8A+Table+and+chart" alt="Table and chart"><br>
-  ⬇️<br>
-  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%92%A1+LLM+summary" alt="LLM summary">
-</p>
-
+<img src="streamlit/agent_flow.svg" alt="Question, LLM plan, pandas calculates, table and chart, LLM summary" width="100%">
 The LLM plans and explains. Python does every calculation.
 
 ## <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=28&duration=2500&pause=1000&repeat=false&color=D4AF37&vCenter=true&width=700&height=60&lines=Tools" alt="Tools">
