@@ -43,7 +43,7 @@ if "sum_gamerounds" in df.columns:
 
 def gradient_bars(result):
     data = pd.DataFrame({"Group": result.index.astype(str), "Value": result.values})
-    colors = [("#8B6B3F", "#F0DFC0"), ("#3B1F12", "#A8775A")]
+    colors = [("#8C6D1F", "#F5D76E"), ("#064635", "#2FA87A")]
     layers = []
     for i in range(len(data)):
         dark, light = colors[i % 2]
@@ -62,7 +62,7 @@ question = st.text_input("Ask a question", "Which version has better 7 day reten
 st.session_state.setdefault("count", 0)
 
 if st.button("Analyze"):
-    if st.session_state.count >= 30:
+    if st.session_state.count >= 100:
         st.warning("Demo limit reached.")
         st.stop()
     st.session_state.count += 1
