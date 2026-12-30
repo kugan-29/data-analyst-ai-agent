@@ -1,5 +1,6 @@
 import json
 import time
+import altair as alt
 import pandas as pd
 import streamlit as st
 from google import genai
@@ -57,7 +58,16 @@ if st.button("Analyze"):
             result = (result * 100).round(2)
         st.write(result)
         if group and len(result) <= 20:
-            st.bar_chart(result)
+            chart_df = pd.DataFrame({"Group": result.index.astype(str), "Value": result.values})
+            st.altair_chart(alt.Chart(chart_df).mark_bar(
+                cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=90
+            ).encode(
+                x=alt.X("Group:N", title=None, axis=alt.Axis(labelAngle=0)),
+                y=alt.Y("Value:Q", title=None),
+                color=alt.Color("Group:N", legend=None,
+                                scale=alt.Scale(range=["#A9E4FF", "#C0C0C0"])),
+                tooltip=["Group", "Value"]
+            ), use_container_width=True)
         st.write(ask(f"Question: {question}. Calculation: {plan}. Result: {result.to_dict()}. "
                      "Answer in 2 short sentences."))
     except Exception as e:
