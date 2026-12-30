@@ -26,6 +26,19 @@ def ask(prompt, as_json=False):
             time.sleep(2)
 
 st.dataframe(df.head())
+if "sum_gamerounds" in df.columns:
+    wave = df[df["sum_gamerounds"] <= 100].groupby("sum_gamerounds").size().reset_index(name="players")
+    base = alt.Chart(wave).encode(
+        x=alt.X("sum_gamerounds:Q", title="Game rounds", axis=alt.Axis(grid=False)),
+        y=alt.Y("players:Q", title=None, axis=alt.Axis(grid=False)))
+    shade = base.mark_area(interpolate="monotone", color=alt.Gradient(
+        gradient="linear", x1=1, x2=1, y1=1, y2=0,
+        stops=[alt.GradientStop(color="rgba(230,211,173,0)", offset=0),
+               alt.GradientStop(color="rgba(230,211,173,0.6)", offset=1)]))
+    glow = base.mark_line(interpolate="monotone", color="#E6D3AD", strokeWidth=10, opacity=0.2)
+    line = base.mark_line(interpolate="monotone", color="#FFF1CC", strokeWidth=2.5)
+    st.subheader("Players by Game Rounds")
+    st.altair_chart(shade + glow + line, use_container_width=True)
 question = st.text_input("Ask a question", "Which version has better 7 day retention?", max_chars=200)
 
 st.session_state.setdefault("count", 0)
