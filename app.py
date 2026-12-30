@@ -6,7 +6,7 @@ import streamlit as st
 from google import genai
 
 st.title("📊 Data Analyst AI Agent")
-st.caption("Demo dataset: Cookie Cats A/B test")
+st.caption("Try: average / count / sum / max of a column, grouped by another column")
 
 file = st.file_uploader("Upload your CSV", type="csv")
 df = pd.read_csv(file if file else "cookie_cats.csv")
@@ -26,6 +26,7 @@ def ask(prompt, as_json=False):
             time.sleep(2)
 
 st.dataframe(df.head())
+
 if "sum_gamerounds" in df.columns:
     wave = df[df["sum_gamerounds"] <= 100].groupby("sum_gamerounds").size().reset_index(name="players")
     base = alt.Chart(wave).encode(
@@ -38,26 +39,30 @@ if "sum_gamerounds" in df.columns:
     glow = base.mark_line(interpolate="monotone", color="#E6D3AD", strokeWidth=10, opacity=0.2)
     line = base.mark_line(interpolate="monotone", color="#FFF1CC", strokeWidth=2.5)
     st.subheader("Players by Game Rounds")
-    colors = [("#8B6B3F", "#F0DFC0"), ("#3B1F12", "#A8775A")]
-            layers = []
-            for i, name in enumerate(chart_df["Group"]):
-                dark, light = colors[i % 2]
-                layers.append(alt.Chart(chart_df.iloc[[i]]).mark_bar(
-                    cornerRadiusTopLeft=10, cornerRadiusTopRight=10, size=90,
-                    color=alt.Gradient(gradient="linear", x1=1, x2=1, y1=1, y2=0,
-                        stops=[alt.GradientStop(color=dark, offset=0),
-                               alt.GradientStop(color=light, offset=1)])
-                ).encode(
-                    x=alt.X("Group:N", title=None, sort=list(chart_df["Group"]),
-                            axis=alt.Axis(labelAngle=0)),
-                    y=alt.Y("Value:Q", title=None),
-                    tooltip=["Group", "Value"]))
-            st.altair_chart(alt.layer(*layers), use_container_width=True)
-question = st.text_input("Ask a question", "Which version has better 7 day retention?", max_chars=200)
+    st.altair_chart(shade + glow + line, use_container_width=True)
 
+def gradient_bars(result):
+    data = pd.DataFrame({"Group": result.index.astype(str), "Value": result.values})
+    colors = [("#8B6B3F", "#F0DFC0"), ("#3B1F12", "#A8775A")]
+    layers = []
+    for i in range(len(data)):
+        dark, light = colors[i % 2]
+        layers.append(alt.Chart(data.iloc[[i]]).mark_bar(
+            cornerRadiusTopLeft=10, cornerRadiusTopRight=10,
+            color=alt.Gradient(gradient="linear", x1=1, x2=1, y1=1, y2=0,
+                stops=[alt.GradientStop(color=dark, offset=0),
+                       alt.GradientStop(color=light, offset=1)])
+        ).encode(
+            x=alt.X("Group:N", title=None, sort=list(data["Group"]), axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("Value:Q", title=None),
+            tooltip=["Group", "Value"]))
+    st.altair_chart(alt.layer(*layers), use_container_width=True)
+
+question = st.text_input("Ask a question", "Which version has better 7 day retention?", max_chars=200)
 st.session_state.setdefault("count", 0)
+
 if st.button("Analyze"):
-    if st.session_state.count >= 100:
+    if st.session_state.count >= 30:
         st.warning("Demo limit reached.")
         st.stop()
     st.session_state.count += 1
@@ -69,14 +74,14 @@ if st.button("Analyze"):
         if isinstance(plan, list):
             plan = plan[0]
         plan = {k: (None if v in ("null", "") else v) for k, v in plan.items()}
-        if plan["agg"] == "count" and (plan.get("column") not in df.columns or plan.get("column") == plan.get("group")):
-            plan["column"] = df.columns[0]
+        col, agg, group = plan.get("column"), plan["agg"], plan.get("group")
+        if agg == "count" and (col not in df.columns or col == group):
+            col = next(c for c in df.columns if c != group)
         data = df
         f = plan.get("filter_column")
         if f:
             ops = {"==": "eq", ">": "gt", ">=": "ge", "<": "lt", "<=": "le"}
             data = data[getattr(data[f], ops[plan["filter_op"]])(plan["filter_value"])]
-        col, agg, group = plan["column"], plan["agg"], plan.get("group")
         if group:
             result = data.groupby(group)[col].agg(agg)
         else:
@@ -85,16 +90,7 @@ if st.button("Analyze"):
             result = (result * 100).round(2)
         st.write(result)
         if group and len(result) <= 20:
-            chart_df = pd.DataFrame({"Group": result.index.astype(str), "Value": result.values})
-            st.altair_chart(alt.Chart(chart_df).mark_bar(
-                cornerRadiusTopLeft=8, cornerRadiusTopRight=8, size=90
-            ).encode(
-                x=alt.X("Group:N", title=None, axis=alt.Axis(labelAngle=0)),
-                y=alt.Y("Value:Q", title=None),
-                color=alt.Color("Group:N", legend=None,
-                                scale=alt.Scale(range=["#E6D3AD", "#800020"])),
-                tooltip=["Group", "Value"]
-            ), use_container_width=True)
+            gradient_bars(result)
         st.write(ask(f"Question: {question}. Calculation: {plan}. Result: {result.to_dict()}. "
                      "Answer in 2 short sentences."))
     except Exception as e:
