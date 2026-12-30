@@ -65,7 +65,7 @@ if st.button("Analyze"):
                 x=alt.X("Group:N", title=None, axis=alt.Axis(labelAngle=0)),
                 y=alt.Y("Value:Q", title=None),
                 color=alt.Color("Group:N", legend=None,
-                                scale=alt.Scale(range=["#A9E4FF", "#C0C0C0"])),
+                                scale=alt.Scale(range=["#E6D3AD", "#800020"])),
                 tooltip=["Group", "Value"]
             ), use_container_width=True)
         st.write(ask(f"Question: {question}. Calculation: {plan}. Result: {result.to_dict()}. "
