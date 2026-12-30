@@ -1,0 +1,49 @@
+import json
+import pandas as pd
+import streamlit as st
+from google import genai
+
+st.title("📊 Data Analyst AI Agent")
+st.caption("Demo dataset: Cookie Cats A/B test")
+
+df = pd.read_csv("cookie_cats.csv")
+client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+
+def ask(prompt, as_json=False):
+    config = {"response_mime_type": "application/json"} if as_json else None
+    return client.models.generate_content(
+        model="gemini-3.5-flash-lite", contents=prompt, config=config).text
+
+st.dataframe(df.head())
+question = st.text_input("Ask a question", "Which version has better 7 day retention?", max_chars=200)
+
+st.session_state.setdefault("count", 0)
+if st.button("Analyze"):
+    if st.session_state.count >= 10:
+        st.warning("Demo limit reached.")
+        st.stop()
+    st.session_state.count += 1
+    try:
+        plan = json.loads(ask(
+            f"Columns: {df.dtypes.to_dict()}. Question: {question}. Return JSON with keys: "
+            "group (column or null), column, agg (mean, sum, count, median, max), "
+            "filter_column (or null), filter_op (==, >, >=, <, <=), filter_value.", True))
+        data = df
+        f = plan.get("filter_column")
+        if f:
+            ops = {"==": "eq", ">": "gt", ">=": "ge", "<": "lt", "<=": "le"}
+            data = data[getattr(data[f], ops[plan["filter_op"]])(plan["filter_value"])]
+        col, agg, group = plan["column"], plan["agg"], plan.get("group")
+        if group:
+            result = data.groupby(group)[col].agg(agg)
+        else:
+            result = pd.Series({col: data[col].agg(agg)})
+        if agg == "mean" and df[col].dtype == bool:
+            result = (result * 100).round(2)
+        st.write(result)
+        if group and len(result) <= 20:
+            st.bar_chart(result)
+        st.write(ask(f"Question: {question}. Calculation: {plan}. Result: {result.to_dict()}. "
+                     "Answer in 2 short sentences."))
+    except Exception:
+        st.error("I couldn't answer that. Try a simpler question.")
