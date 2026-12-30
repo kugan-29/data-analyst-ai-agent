@@ -30,6 +30,9 @@ if st.button("Analyze"):
             f"Columns: {df.dtypes.to_dict()}. Question: {question}. Return JSON with keys: "
             "group (column or null), column, agg (mean, sum, count, median, max), "
             "filter_column (or null), filter_op (==, >, >=, <, <=), filter_value.", True))
+        plan = {k: (None if v in ("null", "") else v) for k, v in plan.items()}
+        if plan["agg"] == "count" and (plan.get("column") not in df.columns or plan.get("column") == plan.get("group")):
+            plan["column"] = df.columns[0]
         data = df
         f = plan.get("filter_column")
         if f:
@@ -47,5 +50,5 @@ if st.button("Analyze"):
             st.bar_chart(result)
         st.write(ask(f"Question: {question}. Calculation: {plan}. Result: {result.to_dict()}. "
                      "Answer in 2 short sentences."))
-    except Exception:
-        st.error("I couldn't answer that. Try a simpler question.")
+    except Exception as e:
+        st.error(f"I couldn't answer that. ({type(e).__name__}: {e})")
