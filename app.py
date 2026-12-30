@@ -6,7 +6,9 @@ from google import genai
 st.title("📊 Data Analyst AI Agent")
 st.caption("Demo dataset: Cookie Cats A/B test")
 
-df = pd.read_csv("cookie_cats.csv")
+file = st.file_uploader("Upload your CSV", type="csv")
+df = pd.read_csv(file if file else "cookie_cats.csv")
+st.write(f"Rows: {len(df):,} | Columns: {len(df.columns)}")
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 def ask(prompt, as_json=False):
