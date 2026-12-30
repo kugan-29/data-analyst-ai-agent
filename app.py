@@ -38,6 +38,8 @@ if st.button("Analyze"):
             f"Columns: {df.dtypes.to_dict()}. Question: {question}. Return JSON with keys: "
             "group (column or null), column, agg (mean, sum, count, median, max), "
             "filter_column (or null), filter_op (==, >, >=, <, <=), filter_value.", True))
+        if isinstance(plan, list):
+            plan = plan[0]
         plan = {k: (None if v in ("null", "") else v) for k, v in plan.items()}
         if plan["agg"] == "count" and (plan.get("column") not in df.columns or plan.get("column") == plan.get("group")):
             plan["column"] = df.columns[0]
