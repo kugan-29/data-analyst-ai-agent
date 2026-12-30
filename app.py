@@ -1,4 +1,5 @@
 import json
+import time
 import pandas as pd
 import streamlit as st
 from google import genai
@@ -13,8 +14,15 @@ client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 def ask(prompt, as_json=False):
     config = {"response_mime_type": "application/json"} if as_json else None
-    return client.models.generate_content(
-        model="gemini-3.5-flash-lite", contents=prompt, config=config).text
+    models = ["gemini-3.5-flash-lite", "gemini-3.6-flash"]
+    for attempt in range(4):
+        try:
+            return client.models.generate_content(
+                model=models[attempt % 2], contents=prompt, config=config).text
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(2)
 
 st.dataframe(df.head())
 question = st.text_input("Ask a question", "Which version has better 7 day retention?", max_chars=200)
