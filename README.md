@@ -4,6 +4,16 @@
   <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=24&duration=2500&pause=1200&color=2DD4BF&width=600&height=45&lines=%E2%96%B6+Open+the+Live+Demo;Run+the+AI+Agent+Now" alt="Open the Live Demo">
 </a>
 
+## <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=28&duration=2500&pause=1000&repeat=false&color=D4AF37&vCenter=true&width=700&height=60&lines=Dashboard" alt="Dashboard">
+
+<a href="https://public.tableau.com/app/profile/kugan.j/viz/CookieCats_AB_Test/Dashboard2">
+  <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=26&duration=2500&pause=1200&color=F472B6&width=700&height=50&lines=%E2%96%B6+Open+the+Live+Tableau+Dashboard" alt="Open the Live Tableau Dashboard">
+</a>
+
+<a href="https://public.tableau.com/app/profile/kugan.j/viz/CookieCats_AB_Test/Dashboard2">
+  <img src="Dashboard.png" alt="Cookie Cats A/B test dashboard" width="100%">
+</a>
+
 ## <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=28&duration=2500&pause=1000&repeat=false&color=D4AF37&vCenter=true&width=700&height=60&lines=Overview" alt="Overview">
 
 <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=16&duration=2000&pause=1000&repeat=false&color=F7E7B0&width=900&height=30&lines=An+LLM+agent+that+analyzes+any+simple+CSV+file." alt="An LLM agent that analyzes any simple CSV file.">
@@ -33,13 +43,17 @@
 
 ## <img src="https://readme-typing-svg.demolab.com?font=Georgia&weight=700&size=28&duration=2500&pause=1000&repeat=false&color=D4AF37&vCenter=true&width=700&height=60&lines=How+the+Agent+Works" alt="How the Agent Works">
 
-```mermaid
-flowchart LR
-  Q[Question] --> A[LLM makes a plan]
-  A --> T[pandas calculates]
-  T --> R[Table and chart]
-  R --> D[LLM summary]
-```
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%E2%9D%93+Question" alt="Question"><br>
+  ⬇️<br>
+  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%A7%A0+LLM+makes+a+plan" alt="LLM makes a plan"><br>
+  ⬇️<br>
+  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%90%BC+pandas+calculates" alt="pandas calculates"><br>
+  ⬇️<br>
+  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%93%8A+Table+and+chart" alt="Table and chart"><br>
+  ⬇️<br>
+  <img src="https://readme-typing-svg.demolab.com?font=Courier+New&size=22&duration=1500&repeat=false&color=C4B5FD&center=true&vCenter=true&width=600&height=40&lines=%F0%9F%92%A1+LLM+summary" alt="LLM summary">
+</p>
 
 The LLM plans and explains. Python does every calculation.
 
