@@ -4,7 +4,7 @@ import streamlit as st
 from google import genai
 
 st.title("📊 Data Analyst AI Agent")
-st.caption("Try: average / count / sum / max of a column, grouped by another column")
+st.caption("Demo dataset: Cookie Cats A/B test")
 
 file = st.file_uploader("Upload your CSV", type="csv")
 df = pd.read_csv(file if file else "cookie_cats.csv")
