@@ -1,4 +1,4 @@
--- 1. Data paakkradhu
+-- 1. Data checking
 SELECT * FROM cookie_cats LIMIT 10;
 
 -- 2. Total rows, unique users
@@ -16,7 +16,7 @@ FROM cookie_cats
 ORDER BY sum_gamerounds DESC
 LIMIT 5;
 
--- 5. Average rounds (outlier illama)
+-- 5. Average rounds 
 SELECT version, ROUND(AVG(sum_gamerounds), 2) AS avg_rounds
 FROM cookie_cats
 WHERE sum_gamerounds < 40000
