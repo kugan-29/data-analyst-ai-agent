@@ -62,36 +62,52 @@ question = st.text_input("Ask a question", "Which version has better 7 day reten
 st.session_state.setdefault("count", 0)
 
 if st.button("Analyze"):
-    if st.session_state.count >= 100:
+    if st.session_state.count >= 30:
         st.warning("Demo limit reached.")
         st.stop()
     st.session_state.count += 1
+
+    base = (
+        f"Columns: {df.dtypes.to_dict()}. Question: {question}. Return JSON with keys: "
+        "group (column or null), column, agg (mean, sum, count, median, max), "
+        "filter_column (or null), filter_op (==, >, >=, <, <=), filter_value.")
+    prompt = base
+
+    for attempt in range(1, 4):
+        reply = ""
+        try:
+            reply = ask(prompt, True)
+            plan = json.loads(reply)
+            if isinstance(plan, list):
+                plan = plan[0]
+            plan = {k: (None if v in ("null", "") else v) for k, v in plan.items()}
+            col, agg, group = plan.get("column"), plan["agg"], plan.get("group")
+            if agg == "count" and (col not in df.columns or col == group):
+                col = next(c for c in df.columns if c != group)
+            data = df
+            f = plan.get("filter_column")
+            if f:
+                ops = {"==": "eq", ">": "gt", ">=": "ge", "<": "lt", "<=": "le"}
+                data = data[getattr(data[f], ops[plan["filter_op"]])(plan["filter_value"])]
+            if group:
+                result = data.groupby(group)[col].agg(agg)
+            else:
+                result = pd.Series({col: data[col].agg(agg)})
+            if agg == "mean" and df[col].dtype == bool:
+                result = (result * 100).round(2)
+            break
+        except Exception as e:
+            st.info(f"Attempt {attempt} failed, agent is correcting the plan...")
+            prompt = f"{base} Your previous reply: {reply}. It failed with: {e!r}. Fix it."
+    else:
+        st.error("I couldn't answer that. Try a simpler question.")
+        st.stop()
+
+    st.write(result)
+    if group and len(result) <= 20:
+        gradient_bars(result)
     try:
-        plan = json.loads(ask(
-            f"Columns: {df.dtypes.to_dict()}. Question: {question}. Return JSON with keys: "
-            "group (column or null), column, agg (mean, sum, count, median, max), "
-            "filter_column (or null), filter_op (==, >, >=, <, <=), filter_value.", True))
-        if isinstance(plan, list):
-            plan = plan[0]
-        plan = {k: (None if v in ("null", "") else v) for k, v in plan.items()}
-        col, agg, group = plan.get("column"), plan["agg"], plan.get("group")
-        if agg == "count" and (col not in df.columns or col == group):
-            col = next(c for c in df.columns if c != group)
-        data = df
-        f = plan.get("filter_column")
-        if f:
-            ops = {"==": "eq", ">": "gt", ">=": "ge", "<": "lt", "<=": "le"}
-            data = data[getattr(data[f], ops[plan["filter_op"]])(plan["filter_value"])]
-        if group:
-            result = data.groupby(group)[col].agg(agg)
-        else:
-            result = pd.Series({col: data[col].agg(agg)})
-        if agg == "mean" and df[col].dtype == bool:
-            result = (result * 100).round(2)
-        st.write(result)
-        if group and len(result) <= 20:
-            gradient_bars(result)
         st.write(ask(f"Question: {question}. Calculation: {plan}. Result: {result.to_dict()}. "
                      "Answer in 2 short sentences."))
-    except Exception as e:
-        st.error(f"I couldn't answer that. ({type(e).__name__}: {e})")
+    except Exception:
+        st.warning("Summary is unavailable right now. The result above is still valid.")
