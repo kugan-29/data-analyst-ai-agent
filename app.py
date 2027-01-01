@@ -62,7 +62,7 @@ question = st.text_input("Ask a question", "Which version has better 7 day reten
 st.session_state.setdefault("count", 0)
 
 if st.button("Analyze"):
-    if st.session_state.count >= 30:
+    if st.session_state.count >= 500:
         st.warning("Demo limit reached.")
         st.stop()
     st.session_state.count += 1
